@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+# Firebase client config (re-download from the Firebase console)
+**/google-services.json
+**/GoogleService-Info.plist

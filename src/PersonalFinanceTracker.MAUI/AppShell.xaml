@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:PersonalFinanceTracker.MAUI.Views"
+       xmlns:vm="clr-namespace:PersonalFinanceTracker.MAUI.ViewModels"
+       x:Class="PersonalFinanceTracker.MAUI.AppShell"
+       x:DataType="vm:ShellViewModel"
+       Shell.BackgroundColor="{StaticResource Background}"
+       Shell.TitleColor="{StaticResource Primary}"
+       Shell.TabBarBackgroundColor="{StaticResource Surface}"
+       Shell.TabBarTitleColor="{StaticResource Primary}"
+       Shell.TabBarUnselectedColor="{StaticResource TextSecondary}">
+
+    <!-- Top bar shared by every page after sign-in: logo + title on the left, three-dot menu on the right. -->
+    <Shell.TitleView>
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Padding="4,0,0,0">
+            <Border Grid.Column="0" WidthRequest="32" HeightRequest="32" VerticalOptions="Center"
+                    BackgroundColor="{StaticResource Primary}" StrokeShape="RoundRectangle 10" Stroke="Transparent">
+                <Label Text="&#xf555;"
+                       FontFamily="FASolid"
+                       FontSize="15"
+                       TextColor="White"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center" />
+            </Border>
+            <Label Grid.Column="1" Text="Finance" VerticalOptions="Center" FontSize="18" FontAttributes="Bold"
+                   TextColor="{StaticResource Primary}" />
+            <Button Grid.Column="2" Text="⋮" FontSize="26" WidthRequest="48" HeightRequest="48" Padding="0"
+                    BackgroundColor="Transparent" TextColor="{StaticResource TextPrimary}"
+                    Command="{Binding ShowMenuCommand}" AutomationId="MoreOptions"
+                    SemanticProperties.Description="More options" />
+        </Grid>
+    </Shell.TitleView>
+
+    <TabBar x:Name="LoginTab" Route="login">
+        <ShellContent Title="Sign In" ContentTemplate="{DataTemplate views:LoginPage}" />
+    </TabBar>
+
+    <TabBar x:Name="MainTabs" Route="main">
+        <ShellContent Title="Dashboard" Icon="dashboard.png" Route="dashboard" ContentTemplate="{DataTemplate views:DashboardPage}" />
+        <ShellContent Title="Income" Icon="income.png" Route="income" ContentTemplate="{DataTemplate views:IncomePage}" />
+        <ShellContent Title="Expenses" Icon="spending.png" Route="expenses" ContentTemplate="{DataTemplate views:ExpensesPage}" />
+    </TabBar>
+</Shell>

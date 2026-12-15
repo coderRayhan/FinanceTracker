@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PersonalFinanceTracker.Domain/PersonalFinanceTracker.Domain.csproj" />
+    <Project Path="src/PersonalFinanceTracker.Application/PersonalFinanceTracker.Application.csproj" />
+    <Project Path="src/PersonalFinanceTracker.Infrastructure/PersonalFinanceTracker.Infrastructure.csproj" />
+    <Project Path="src/PersonalFinanceTracker.MAUI/PersonalFinanceTracker.MAUI.csproj" />
+  </Folder>
+  <Folder Name="/firebase/">
+    <File Path="firebase.json" />
+    <File Path="firestore.rules" />
+    <File Path="firestore.indexes.json" />
+  </Folder>
+</Solution>

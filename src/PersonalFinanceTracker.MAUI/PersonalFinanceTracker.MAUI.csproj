@@ -1,0 +1,63 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-android</TargetFrameworks>
+<!--    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('osx'))">$(TargetFrameworks);net10.0-ios</TargetFrameworks>-->
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PersonalFinanceTracker.MAUI</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+
+    <ApplicationTitle>Finance Tracker</ApplicationTitle>
+    <!-- Must match the package name / bundle ID you register in Firebase. -->
+    <ApplicationId>com.codersbase.financetracker</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-android'))">24.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-ios'))">15.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#172554" />
+    <MauiImage Include="Resources\Images\*" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#172554" BaseSize="128,128" />
+  </ItemGroup>
+
+  <!-- Firebase client config. Download from the Firebase console (see README). -->
+  <ItemGroup Condition="$(TargetFramework.Contains('-android')) And Exists('Platforms\Android\google-services.json')">
+    <GoogleServicesJson Include="Platforms\Android\google-services.json" />
+  </ItemGroup>
+  <ItemGroup Condition="$(TargetFramework.Contains('-ios')) And Exists('Platforms\iOS\GoogleService-Info.plist')">
+    <BundleResource Include="Platforms\iOS\GoogleService-Info.plist" />
+  </ItemGroup>
+  <Target Name="WarnMissingFirebaseConfig" BeforeTargets="BeforeBuild">
+    <Warning Condition="$(TargetFramework.Contains('-android')) And !Exists('Platforms\Android\google-services.json')" Text="Platforms/Android/google-services.json is missing. Firebase will not initialise. See README.md." />
+    <Warning Condition="$(TargetFramework.Contains('-ios')) And !Exists('Platforms\iOS\GoogleService-Info.plist')" Text="Platforms/iOS/GoogleService-Info.plist is missing. Firebase will not initialise. See README.md." />
+  </Target>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PersonalFinanceTracker.Application\PersonalFinanceTracker.Application.csproj" />
+    <ProjectReference Include="..\PersonalFinanceTracker.Infrastructure\PersonalFinanceTracker.Infrastructure.csproj" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="$(CommunityToolkitMvvmVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="$(MsExtensionsVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Resources\Fonts\fa-solid-900.ttf" />
+    <MauiFont Include="Resources\Fonts\fa-solid-900.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <MauiXaml Update="Controls\RecordListView.xaml">
+      <SubType>Designer</SubType>
+    </MauiXaml>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Controls\RecordListView.xaml.cs">
+      <DependentUpon>RecordListView.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
+</Project>

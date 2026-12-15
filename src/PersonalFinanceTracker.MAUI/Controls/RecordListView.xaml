@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PersonalFinanceTracker.MAUI.ViewModels"
+             xmlns:controls="clr-namespace:PersonalFinanceTracker.MAUI.Controls"
+             x:Class="PersonalFinanceTracker.MAUI.Controls.RecordListView"
+             x:DataType="vm:RecordListViewModelBase">
+    <Grid>
+        <!-- ============ Page content ============ -->
+        <Grid RowDefinitions="Auto,*" RowSpacing="12" Padding="20,4,20,12" InputTransparent="{Binding IsFormOpen}">
+            <VerticalStackLayout Grid.Row="0" Spacing="12">
+                <Label Text="{Binding PageTitle}" Style="{StaticResource PageTitle}" />
+
+                <!-- Actual | Expected switch (Expenses page only) -->
+                <Border IsVisible="{Binding HasModeSwitch}" BackgroundColor="#E8EDF4" Stroke="Transparent"
+                        StrokeShape="RoundRectangle 12" Padding="4">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                        <Button Grid.Column="0" Text="Actual" Command="{Binding ShowActualCommand}"
+                                HeightRequest="40" CornerRadius="10" FontAttributes="Bold" FontSize="14"
+                                BackgroundColor="White" TextColor="{StaticResource Primary}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsExpectedMode}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="Transparent" />
+                                    <Setter Property="TextColor" Value="#475569" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                        <Button Grid.Column="1" Text="Expected" Command="{Binding ShowExpectedCommand}"
+                                HeightRequest="40" CornerRadius="10" FontAttributes="Bold" FontSize="14"
+                                BackgroundColor="Transparent" TextColor="#475569">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsExpectedMode}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="White" />
+                                    <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- Month / year -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Border Grid.Column="0" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}"
+                            StrokeShape="RoundRectangle 12" Padding="8,0">
+                        <Picker Title="Month" ItemsSource="{Binding MonthNames}" SelectedIndex="{Binding MonthIndex}"
+                                TextColor="{StaticResource TextPrimary}" HeightRequest="44" />
+                    </Border>
+                    <Border Grid.Column="1" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}"
+                            StrokeShape="RoundRectangle 12" Padding="8,0">
+                        <Picker Title="Year" ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}"
+                                TextColor="{StaticResource TextPrimary}" HeightRequest="44" />
+                    </Border>
+                </Grid>
+
+                <!-- Total card -->
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                        <BoxView Grid.Column="0" WidthRequest="4" CornerRadius="2" Color="{Binding AccentColor}" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                            <Label Text="{Binding TotalCaption}" Style="{StaticResource Caption}" />
+                            <Label Text="{Binding TotalText}" FontSize="26" FontAttributes="Bold" TextColor="{Binding AccentColor}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2" Text="{Binding CountText}" Style="{StaticResource Caption}" VerticalOptions="End" />
+                    </Grid>
+                </Border>
+
+                <Button Text="{Binding AddButtonText}" Command="{Binding OpenAddCommand}" Style="{StaticResource PrimaryButton}" />
+            </VerticalStackLayout>
+
+            <!-- Records list -->
+            <Border Grid.Row="1" Style="{StaticResource Card}" Padding="0">
+                <Grid RowDefinitions="Auto,*">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,100" Padding="16,12,0,8">
+                        <Label Grid.Column="0" Text="{Binding LabelCaption}" Style="{StaticResource Caption}" FontAttributes="Bold" />
+                        <Label Grid.Column="1" Text="Amount" Style="{StaticResource Caption}" FontAttributes="Bold" />
+                        <Label Grid.Column="2" Text="Actions" Style="{StaticResource Caption}" FontAttributes="Bold" HorizontalTextAlignment="End" Padding="0,0,16,0" />
+                    </Grid>
+
+                    <CollectionView Grid.Row="1" ItemsSource="{Binding Items}" SelectionMode="None">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RecordItemViewModel">
+                                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="4" Padding="16,0,4,0" MinimumHeightRequest="56">
+                                    <Label Grid.Column="0" Text="{Binding Label}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                                    <Label Grid.Column="1" Text="{Binding AmountText}" VerticalOptions="Center" FontAttributes="Bold" Margin="0,0,8,0" />
+                                    <Button Grid.Column="2" Text="Edit" Command="{Binding EditCommand}" BackgroundColor="Transparent"
+                                            TextColor="{StaticResource Secondary}" FontSize="13" Padding="8,0" MinimumWidthRequest="44" HeightRequest="44" />
+                                    <Button Grid.Column="3" Text="Delete" Command="{Binding DeleteCommand}" BackgroundColor="Transparent"
+                                            TextColor="{StaticResource Expense}" FontSize="13" Padding="8,0" MinimumWidthRequest="44" HeightRequest="44" />
+                                    <BoxView Grid.ColumnSpan="4" HeightRequest="1" Color="#F1F5F9" VerticalOptions="End" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <!-- Empty / error / loading states -->
+                    <Label Grid.Row="1" Text="{Binding EmptyMessage}" IsVisible="{Binding IsEmpty}" Style="{StaticResource Caption}"
+                           HorizontalOptions="Center" VerticalOptions="Center" HorizontalTextAlignment="Center" Margin="24" />
+                    <VerticalStackLayout Grid.Row="1" IsVisible="{Binding HasError}" Spacing="8" VerticalOptions="Center" Margin="24">
+                        <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource Expense}" HorizontalTextAlignment="Center" FontSize="13" />
+                        <Button Text="Retry" Command="{Binding LoadCommand}" Style="{StaticResource PrimaryButton}" WidthRequest="120" />
+                    </VerticalStackLayout>
+                    <ActivityIndicator Grid.Row="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                                       Color="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Add / edit form (bottom sheet) -->
+        <Grid x:Name="FormOverlay"
+              IsVisible="False"
+              Opacity="0"
+              BackgroundColor="#99000000">
+        
+            <Border x:Name="FormSheet"
+                    VerticalOptions="End"
+                    TranslationY="500"
+                    BackgroundColor="White"
+                    Stroke="Transparent"
+                    StrokeShape="RoundRectangle 24,24,0,0"
+                    Padding="20,12,20,28">
+        
+                <!-- Keep your existing form content unchanged -->
+                <VerticalStackLayout Spacing="14">
+        
+                    <BoxView WidthRequest="40"
+                             HeightRequest="4"
+                             CornerRadius="2"
+                             Color="#CBD5E1"
+                             HorizontalOptions="Center" />
+        
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{Binding FormTitle}"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Primary}" />
+        
+                        <Label Text="{Binding FormSubtitle}"
+                               Style="{StaticResource Caption}" />
+                    </VerticalStackLayout>
+        
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{Binding LabelCaption}"
+                               Style="{StaticResource Caption}" />
+        
+                        <controls:CustomEntry
+                            Text="{Binding FormLabel}"
+                            Placeholder="{Binding LabelCaption}"
+                            MaxLength="100"
+                            TextColor="{StaticResource TextPrimary}"
+                            PlaceholderColor="{StaticResource TextSecondary}" />
+                    </VerticalStackLayout>
+        
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Amount (৳)"
+                               Style="{StaticResource Caption}" />
+        
+                        <controls:CustomEntry
+                            Text="{Binding FormAmount}"
+                            Placeholder="0.00"
+                            Keyboard="Numeric"
+                            TextColor="{StaticResource TextPrimary}"
+                            PlaceholderColor="{StaticResource TextSecondary}" />
+                    </VerticalStackLayout>
+        
+                    <Label Text="{Binding FormError}"
+                           IsVisible="{Binding HasFormError}"
+                           TextColor="{StaticResource Expense}"
+                           FontSize="13" />
+        
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Button Grid.Column="0"
+                                Text="Cancel"
+                                Command="{Binding CancelFormCommand}"
+                                IsEnabled="{Binding IsNotSaving}"
+                                HeightRequest="48"
+                                CornerRadius="14"
+                                BackgroundColor="White"
+                                TextColor="{StaticResource TextPrimary}"
+                                BorderColor="#CBD5E1"
+                                BorderWidth="1" />
+        
+                        <Button Grid.Column="1"
+                                Text="Save"
+                                Command="{Binding SaveCommand}"
+                                IsEnabled="{Binding IsNotSaving}"
+                                Style="{StaticResource PrimaryButton}" />
+                    </Grid>
+        
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentView>

@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Central place for package versions. Check for newer stable releases before starting each phase. -->
+    <CommunityToolkitMvvmVersion>8.4.0</CommunityToolkitMvvmVersion>
+    <PluginFirebaseVersion>4.0.0</PluginFirebaseVersion>
+    <MsExtensionsVersion>10.0.0</MsExtensionsVersion>
+  </PropertyGroup>
+</Project>
