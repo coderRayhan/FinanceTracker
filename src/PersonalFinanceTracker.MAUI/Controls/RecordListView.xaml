@@ -65,6 +65,9 @@
                 </Border>
 
                 <Button Text="{Binding AddButtonText}" Command="{Binding OpenAddCommand}" Style="{StaticResource PrimaryButton}" />
+                <Button Text="{Binding ExtraActionText}" Command="{Binding ExtraActionCommand}" IsVisible="{Binding HasExtraAction}"
+                        HeightRequest="44" CornerRadius="14" BackgroundColor="White" TextColor="{StaticResource Primary}"
+                        BorderColor="#CBD5E1" BorderWidth="1" FontAttributes="Bold" />
             </VerticalStackLayout>
 
             <!-- Records list -->
@@ -162,6 +165,13 @@
                             PlaceholderColor="{StaticResource TextSecondary}" />
                     </VerticalStackLayout>
         
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding CanRepeat}">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Text="Repeat every month" FontAttributes="Bold" />
+                            <Label Text="Adds this entry automatically each month after this one." Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding RepeatMonthly}" OnColor="{StaticResource Primary}" VerticalOptions="Center" />
+                    </Grid>
                     <Label Text="{Binding FormError}"
                            IsVisible="{Binding HasFormError}"
                            TextColor="{StaticResource Expense}"

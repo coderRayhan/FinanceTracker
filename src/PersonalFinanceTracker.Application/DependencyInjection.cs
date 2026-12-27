@@ -14,7 +14,8 @@ public static class DependencyInjection
         services.AddSingleton<IIncomeService, IncomeService>();
         services.AddSingleton<IExpenseService, ExpenseService>();
         services.AddSingleton<IExpectedExpenseService, ExpectedExpenseService>();
-        // Phase 4: IDashboardService.
+        services.AddSingleton<IDashboardService, DashboardService>();
+        services.AddSingleton<IRecurringService, RecurringService>();
         return services;
     }
 }

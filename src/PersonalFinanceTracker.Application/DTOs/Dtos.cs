@@ -19,4 +19,15 @@ public sealed record DashboardDto(
     decimal YearlyIncome,
     decimal YearlyExpenses,
     decimal YearlyNet,
-    IReadOnlyList<MonthlyChartPointDto> Chart);
+    IReadOnlyList<MonthlyChartPointDto> Chart,
+    IReadOnlyList<CategoryBudgetDto>? Categories = null,
+    IReadOnlyList<BreakdownSliceDto>? Breakdown = null);
+
+/// <summary>One slice of the spending donut: a category and what was spent on it in the selected month.</summary>
+public sealed record BreakdownSliceDto(string Label, decimal Amount);
+
+/// <summary>One expense category (khat) with an expected amount for the month, compared with what was actually spent.</summary>
+public sealed record CategoryBudgetDto(string Label, decimal Expected, decimal Actual)
+{
+    public decimal OverBy => Actual - Expected;
+}

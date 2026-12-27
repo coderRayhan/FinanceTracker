@@ -2,11 +2,179 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:PersonalFinanceTracker.MAUI.ViewModels"
+             xmlns:controls="clr-namespace:PersonalFinanceTracker.MAUI.Controls"
              x:Class="PersonalFinanceTracker.MAUI.Views.DashboardPage"
-             x:DataType="vm:DashboardViewModel"
-             Title="{Binding Title}">
-    <VerticalStackLayout Padding="20" Spacing="12">
-        <Label Text="{Binding Title}" Style="{StaticResource PageTitle}" />
-        <Label Text="Phase 1 placeholder: wired through dependency injection." Style="{StaticResource Caption}" />
-    </VerticalStackLayout>
+             x:DataType="vm:DashboardViewModel">
+    <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+        <ScrollView>
+            <VerticalStackLayout Padding="20,4,20,20" Spacing="12">
+
+                <!-- Month / year -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Border Grid.Column="0" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}"
+                            StrokeShape="RoundRectangle 12" Padding="8,0">
+                        <Picker Title="Month" ItemsSource="{Binding MonthNames}" SelectedIndex="{Binding MonthIndex}"
+                                TextColor="{StaticResource TextPrimary}" HeightRequest="44" />
+                    </Border>
+                    <Border Grid.Column="1" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}"
+                            StrokeShape="RoundRectangle 12" Padding="8,0">
+                        <Picker Title="Year" ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}"
+                                TextColor="{StaticResource TextPrimary}" HeightRequest="44" />
+                    </Border>
+                </Grid>
+
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}" HeightRequest="24" />
+                <VerticalStackLayout IsVisible="{Binding HasError}" Spacing="8">
+                    <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource Expense}" HorizontalTextAlignment="Center" FontSize="13" />
+                    <Button Text="Retry" Command="{Binding LoadCommand}" Style="{StaticResource PrimaryButton}" WidthRequest="120" />
+                </VerticalStackLayout>
+
+                <!-- Over-budget alert -->
+                <Border IsVisible="{Binding HasAlert}" BackgroundColor="{Binding AlertBackground}" Stroke="{Binding AlertBorder}"
+                        StrokeShape="RoundRectangle 16" Padding="14,12,4,12">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                        <Label Grid.Column="0" Text="{Binding AlertIcon}" FontSize="22" VerticalOptions="Start" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                            <Label Text="{Binding AlertTitle}" FontAttributes="Bold" TextColor="{Binding AlertTextColor}" />
+                            <Label Text="{Binding AlertMessage}" FontSize="13" TextColor="{Binding AlertTextColor}" />
+                            <Label Text="{Binding AlertDetails}" IsVisible="{Binding HasAlertDetails}" FontSize="12"
+                                   FontAttributes="Bold" TextColor="{Binding AlertTextColor}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="2" Text="✕" Command="{Binding DismissAlertCommand}" BackgroundColor="Transparent"
+                                TextColor="{Binding AlertTextColor}" WidthRequest="44" HeightRequest="44" Padding="0"
+                                VerticalOptions="Start" SemanticProperties.Description="Dismiss alert" />
+                    </Grid>
+                </Border>
+
+                <!-- Net balance -->
+                <Border BackgroundColor="{StaticResource Primary}" Stroke="Transparent" StrokeShape="RoundRectangle 20" Padding="20">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{Binding NetLabel}" TextColor="#BFDBFE" FontSize="13" FontAttributes="Bold" />
+                        <Label Text="{Binding NetText}" TextColor="White" FontSize="34" FontAttributes="Bold" />
+                        <Border BackgroundColor="#1FFFFFFF" Stroke="Transparent" StrokeShape="RoundRectangle 999"
+                                Padding="12,4" HorizontalOptions="Start">
+                            <Label Text="{Binding NetStatusText}" TextColor="{Binding NetStatusColor}" FontSize="12" FontAttributes="Bold" />
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Income / expenses for the month -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Border Grid.Column="0" Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Total Income" Style="{StaticResource Caption}" />
+                            <Label Text="{Binding MonthlyIncomeText}" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource IncomeText}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Total Expenses" Style="{StaticResource Caption}" />
+                            <Label Text="{Binding MonthlyExpensesText}" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Expense}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- Expected vs actual -->
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Expected vs Actual Expenses" FontAttributes="Bold" FontSize="14" />
+                        <Label Text="No expected expenses set for this month. Add them on the Expenses tab under Expected."
+                               IsVisible="{Binding HasExpectedMissing}" Style="{StaticResource Caption}" />
+                        <VerticalStackLayout IsVisible="{Binding HasExpected}" Spacing="10">
+                            <Grid ColumnDefinitions="*,*">
+                                <VerticalStackLayout Grid.Column="0">
+                                    <Label Text="Expected" Style="{StaticResource Caption}" />
+                                    <Label Text="{Binding ExpectedText}" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Expected}" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
+                                    <Label Text="Actual so far" Style="{StaticResource Caption}" HorizontalTextAlignment="End" />
+                                    <Label Text="{Binding ActualText}" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Expense}" HorizontalTextAlignment="End" />
+                                </VerticalStackLayout>
+                            </Grid>
+                            <ProgressBar Progress="{Binding ExpectedProgress}" ProgressColor="{Binding ExpectedProgressColor}" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Grid.Column="0" Text="{Binding ExpectedPercentText}" Style="{StaticResource Caption}" />
+                                <Label Grid.Column="1" Text="{Binding ExpectedStatusText}" TextColor="{Binding ExpectedStatusColor}" FontSize="12" FontAttributes="Bold" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Yearly summary -->
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="{Binding YearTitle}" FontAttributes="Bold" FontSize="14" />
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="Income" Style="{StaticResource Caption}" FontSize="12" />
+                                <Label Text="{Binding YearlyIncomeText}" FontAttributes="Bold" TextColor="{StaticResource IncomeText}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="Expenses" Style="{StaticResource Caption}" FontSize="12" />
+                                <Label Text="{Binding YearlyExpensesText}" FontAttributes="Bold" TextColor="{StaticResource Expense}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="2">
+                                <Label Text="Net" Style="{StaticResource Caption}" FontSize="12" />
+                                <Label Text="{Binding YearlyNetText}" FontAttributes="Bold" TextColor="{Binding YearlyNetColor}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Chart -->
+                <Border Style="{StaticResource Card}" Padding="16,16,16,8">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0" Text="{Binding ChartTitle}" FontAttributes="Bold" FontSize="14" />
+                            <HorizontalStackLayout Grid.Column="1" Spacing="12">
+                                <HorizontalStackLayout Spacing="4">
+                                    <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="2" Color="{StaticResource Income}" VerticalOptions="Center" />
+                                    <Label Text="Income" Style="{StaticResource Caption}" FontSize="12" />
+                                </HorizontalStackLayout>
+                                <HorizontalStackLayout Spacing="4">
+                                    <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="2" Color="{StaticResource Expense}" VerticalOptions="Center" />
+                                    <Label Text="Expenses" Style="{StaticResource Caption}" FontSize="12" />
+                                </HorizontalStackLayout>
+                            </HorizontalStackLayout>
+                        </Grid>
+                        <controls:IncomeExpenseChartView Points="{Binding ChartPoints}" SelectedMonth="{Binding ChartMonth, Mode=TwoWay}" HeightRequest="200" />
+                        <Label Text="Tap a month to see its values." Style="{StaticResource Caption}" FontSize="11" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Spending breakdown -->
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="{Binding BreakdownTitle}" FontAttributes="Bold" FontSize="14" />
+                        <Label Text="{Binding BreakdownEmptyText}" IsVisible="{Binding HasBreakdownMissing}" Style="{StaticResource Caption}" />
+
+                        <VerticalStackLayout IsVisible="{Binding HasBreakdown}" Spacing="8">
+                            <controls:ExpenseBreakdownChartView Slices="{Binding BreakdownSlices}"
+                                                                SelectedIndex="{Binding BreakdownSelectedIndex, Mode=TwoWay}"
+                                                                HeightRequest="210" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding BreakdownItems}" Spacing="2">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:BreakdownItemViewModel">
+                                        <Border BackgroundColor="{Binding RowBackground}" Stroke="Transparent"
+                                                StrokeShape="RoundRectangle 10" Padding="8,0">
+                                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10" MinimumHeightRequest="44">
+                                                <BoxView Grid.Column="0" WidthRequest="10" HeightRequest="10" CornerRadius="3"
+                                                         Color="{Binding Color}" VerticalOptions="Center" />
+                                                <Label Grid.Column="1" Text="{Binding Label}" LineBreakMode="TailTruncation" VerticalOptions="Center" />
+                                                <Label Grid.Column="2" Text="{Binding PercentText}" Style="{StaticResource Caption}" VerticalOptions="Center" />
+                                                <Label Grid.Column="3" Text="{Binding AmountText}" FontAttributes="Bold" VerticalOptions="Center" />
+                                            </Grid>
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding SelectCommand}" />
+                                            </Border.GestureRecognizers>
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
 </ContentPage>

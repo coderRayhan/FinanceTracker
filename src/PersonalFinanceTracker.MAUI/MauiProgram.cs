@@ -41,11 +41,13 @@ public static class MauiProgram
         services.AddSingleton<AppShell>();
 
         services.AddTransient<LoginViewModel>();
+        services.AddTransient<RecurringViewModel>();
         services.AddTransient<DashboardViewModel>();
         services.AddTransient<IncomeViewModel>();
         services.AddTransient<ExpensesViewModel>();
 
         services.AddTransient<LoginPage>();
+        services.AddTransient<RecurringPage>();
         services.AddTransient<DashboardPage>();
         services.AddTransient<IncomePage>();
         services.AddTransient<ExpensesPage>();

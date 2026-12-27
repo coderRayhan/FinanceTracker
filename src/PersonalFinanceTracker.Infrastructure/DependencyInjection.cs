@@ -24,6 +24,7 @@ public static class DependencyInjection
         services.AddSingleton<IIncomeRepository, FirestoreIncomeRepository>();
         services.AddSingleton<IExpenseRepository, FirestoreExpenseRepository>();
         services.AddSingleton<IExpectedExpenseRepository, FirestoreExpectedExpenseRepository>();
+        services.AddSingleton<IRecurringRepository, FirestoreRecurringRepository>();
         return services;
     }
 }

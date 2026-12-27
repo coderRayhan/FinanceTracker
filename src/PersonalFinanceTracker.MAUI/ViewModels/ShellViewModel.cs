@@ -7,6 +7,7 @@ namespace PersonalFinanceTracker.MAUI.ViewModels;
 /// <summary>Backs the shared top bar: the three-dot menu with Sign Out.</summary>
 public sealed partial class ShellViewModel : BaseViewModel
 {
+    private const string RecurringLabel = "Recurring entries";
     private const string SignOutLabel = "Sign Out";
 
     private readonly IAuthService _auth;
@@ -23,8 +24,10 @@ public sealed partial class ShellViewModel : BaseViewModel
     [RelayCommand]
     private async Task ShowMenuAsync()
     {
-        var choice = await _dialogs.ShowActionSheetAsync("Cancel", SignOutLabel);
-        if (choice == SignOutLabel)
+        var choice = await _dialogs.ShowActionSheetAsync("Cancel", RecurringLabel, SignOutLabel);
+        if (choice == RecurringLabel)
+            await _navigation.GoToRecurringAsync();
+        else if (choice == SignOutLabel)
             await SignOutAsync();
     }
 

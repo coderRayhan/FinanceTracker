@@ -18,6 +18,10 @@ public sealed class ExpectedExpenseRecord : FinancialRecord
     public static ExpectedExpenseRecord Create(string expenseKhat, decimal amount, Period period, DateTimeOffset now) =>
         new(Guid.NewGuid().ToString("N"), expenseKhat, amount, period, period.ClampToPeriod(now), now, now);
 
+    /// <summary>Creates a record with a known id (used for generated recurring entries so they can never be created twice).</summary>
+    public static ExpectedExpenseRecord CreateWithId(string id, string expenseKhat, decimal amount, Period period, DateTimeOffset now) =>
+        new(id, expenseKhat, amount, period, period.ClampToPeriod(now), now, now);
+
     /// <summary>Edits label and amount. The period is preserved.</summary>
     public void Update(string expenseKhat, decimal amount, DateTimeOffset now)
     {

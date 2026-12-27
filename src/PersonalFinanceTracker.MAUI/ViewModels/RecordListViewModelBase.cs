@@ -16,7 +16,7 @@ namespace PersonalFinanceTracker.MAUI.ViewModels;
 /// </summary>
 public abstract partial class RecordListViewModelBase : BaseViewModel
 {
-    private readonly IDialogService _dialogs;
+    private readonly IRecurringService _recurring;
     private readonly bool _ready;
     private Period _formPeriod;
     private string? _editingId;
@@ -29,6 +29,8 @@ public abstract partial class RecordListViewModelBase : BaseViewModel
     [ObservableProperty] private bool _isExpectedMode;
 
     [ObservableProperty] private bool _isFormOpen;
+    [ObservableProperty] private bool _repeatMonthly;
+    [ObservableProperty] private bool _canRepeat;
     [ObservableProperty] private string _formTitle = string.Empty;
     [ObservableProperty] private string _formSubtitle = string.Empty;
     [ObservableProperty] private string _formLabel = string.Empty;
@@ -36,15 +38,18 @@ public abstract partial class RecordListViewModelBase : BaseViewModel
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFormError))] private string? _formError;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(IsNotSaving))] private bool _isSaving;
 
-    protected RecordListViewModelBase(IDialogService dialogs, IClock clock)
+    protected RecordListViewModelBase(IDialogService dialogs, IClock clock, IRecurringService recurring)
     {
-        _dialogs = dialogs;
+        _recurring = recurring;
+        Dialogs = dialogs;
         var now = clock.UtcNow.ToLocalTime();
         _monthIndex = now.Month - 1;
         _selectedYear = now.Year;
         Years = Enumerable.Range(now.Year - 5, 7).ToList();
         _ready = true;
     }
+
+    protected IDialogService Dialogs { get; }
 
     public ObservableCollection<RecordItemViewModel> Items { get; } = new();
 
@@ -58,6 +63,7 @@ public abstract partial class RecordListViewModelBase : BaseViewModel
 
     // Page-specific text and behaviour supplied by Income / Expenses.
     protected abstract IRecordService CurrentService { get; }
+    protected abstract RecurringKind Kind { get; }
     public abstract string PageTitle { get; }
     public abstract string LabelCaption { get; }
     public abstract string TotalCaption { get; }
@@ -66,16 +72,26 @@ public abstract partial class RecordListViewModelBase : BaseViewModel
     public abstract Color AccentColor { get; }
     public virtual bool HasModeSwitch => false;
 
-    private Period SelectedPeriod => new(SelectedYear, MonthIndex + 1);
-    private string PeriodText => $"{MonthNames[MonthIndex]} {SelectedYear}";
+    // Optional second button under "Add" (used by Expected mode for "Copy from <previous month>").
+    public virtual bool HasExtraAction => false;
+    public virtual string ExtraActionText => string.Empty;
+    protected virtual Task OnExtraActionAsync() => Task.CompletedTask;
+
+    [RelayCommand]
+    private Task ExtraActionAsync() => OnExtraActionAsync();
+
+    protected Period SelectedPeriod => new(SelectedYear, MonthIndex + 1);
+    protected string PeriodText => $"{MonthNames[MonthIndex]} {SelectedYear}";
 
     partial void OnMonthIndexChanged(int value)
     {
+        OnPropertyChanged(nameof(ExtraActionText));
         if (_ready && value >= 0) _ = LoadAsync();
     }
 
     partial void OnSelectedYearChanged(int value)
     {
+        OnPropertyChanged(nameof(ExtraActionText));
         if (_ready && value > 0) _ = LoadAsync();
     }
 
@@ -124,6 +140,8 @@ public abstract partial class RecordListViewModelBase : BaseViewModel
     {
         _editingId = null;
         _formPeriod = SelectedPeriod; // the period shown on screen decides where the record goes
+        RepeatMonthly = false;
+        CanRepeat = true;
         FormTitle = AddButtonText;
         FormSubtitle = $"Saving to {PeriodText}";
         FormLabel = string.Empty;
@@ -137,6 +155,8 @@ public abstract partial class RecordListViewModelBase : BaseViewModel
         _editingId = item.Id;
         _formPeriod = SelectedPeriod;
         FormTitle = "Edit record";
+        RepeatMonthly = false;
+        CanRepeat = false; // repeating is only offered for new entries
         FormSubtitle = $"Stays in {PeriodText}";
         FormLabel = item.Label;
         FormAmount = MoneyFormatter.ToInput(item.Amount);
@@ -172,7 +192,18 @@ public abstract partial class RecordListViewModelBase : BaseViewModel
                 return;
             }
 
+            var repeat = _editingId is null && RepeatMonthly;
             IsFormOpen = false;
+
+            if (repeat)
+            {
+                // The saved entry covers the selected month; the rule creates the months after it.
+                var rule = await _recurring.CreateAsync(Kind, request.Label, amount, _formPeriod);
+                if (rule.IsFailure)
+                    await Dialogs.ShowAlertAsync("Saved, but not repeating",
+                        $"The entry was saved, but it could not be set to repeat: {rule.Error.Message}", "OK");
+            }
+
             await LoadAsync();
         }
         finally
@@ -183,14 +214,14 @@ public abstract partial class RecordListViewModelBase : BaseViewModel
 
     private async Task DeleteAsync(RecordItemViewModel item)
     {
-        var confirmed = await _dialogs.ConfirmAsync("Delete record",
+        var confirmed = await Dialogs.ConfirmAsync("Delete record",
             $"Delete \"{item.Label}\" ({item.AmountText})? This cannot be undone.", "Delete", "Cancel");
         if (!confirmed) return;
 
         var result = await CurrentService.DeleteAsync(item.Id);
         if (result.IsFailure)
         {
-            await _dialogs.ShowAlertAsync("Could not delete", result.Error.Message, "OK");
+            await Dialogs.ShowAlertAsync("Could not delete", result.Error.Message, "OK");
             return;
         }
         await LoadAsync();

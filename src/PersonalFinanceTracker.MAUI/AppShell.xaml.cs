@@ -1,5 +1,6 @@
 using PersonalFinanceTracker.Application.Interfaces;
 using PersonalFinanceTracker.MAUI.ViewModels;
+using PersonalFinanceTracker.MAUI.Views;
 
 namespace PersonalFinanceTracker.MAUI;
 
@@ -9,6 +10,9 @@ public partial class AppShell : Shell
     {
         InitializeComponent();
         BindingContext = viewModel;
+
+        // Pushed pages (not part of the tab bar).
+        Routing.RegisterRoute("recurring", typeof(RecurringPage));
 
         // Session check at startup: signed-in users go straight to the tabs, everyone else sees Login.
         CurrentItem = auth.IsSignedIn ? MainTabs : LoginTab;

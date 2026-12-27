@@ -13,9 +13,9 @@ namespace PersonalFinanceTracker.Application.Services;
 /// </summary>
 public abstract class RecordServiceBase<TRecord> : IRecordService where TRecord : FinancialRecord
 {
-    private readonly IPeriodRecordRepository<TRecord> _repository;
-    private readonly IClock _clock;
-    private readonly IDataChangeNotifier _notifier;
+    protected readonly IPeriodRecordRepository<TRecord> _repository;
+    protected readonly IClock _clock;
+    protected readonly IDataChangeNotifier _notifier;
 
     protected RecordServiceBase(IPeriodRecordRepository<TRecord> repository, IClock clock, IDataChangeNotifier notifier)
     {

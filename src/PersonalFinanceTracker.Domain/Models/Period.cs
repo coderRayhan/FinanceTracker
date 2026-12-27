@@ -29,5 +29,14 @@ public readonly record struct Period
     public DateTimeOffset ClampToPeriod(DateTimeOffset now) =>
         From(now.ToUniversalTime()) == this ? now.ToUniversalTime() : StartUtc;
 
+    /// <summary>Months since year 0; handy for comparing and counting between periods.</summary>
+    public int TotalMonths => Year * 12 + Month;
+
+    /// <summary>The month after this one (December wraps to January of the next year).</summary>
+    public Period Next() => Month == 12 ? new Period(Year + 1, 1) : new Period(Year, Month + 1);
+
+    /// <summary>The month before this one (January wraps to December of the previous year).</summary>
+    public Period Previous() => Month == 1 ? new Period(Year - 1, 12) : new Period(Year, Month - 1);
+
     public override string ToString() => $"{Year:D4}-{Month:D2}";
 }

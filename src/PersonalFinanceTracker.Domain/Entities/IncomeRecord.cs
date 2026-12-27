@@ -18,6 +18,10 @@ public sealed class IncomeRecord : FinancialRecord
     public static IncomeRecord Create(string source, decimal amount, Period period, DateTimeOffset now) =>
         new(Guid.NewGuid().ToString("N"), source, amount, period, period.ClampToPeriod(now), now, now);
 
+    /// <summary>Creates a record with a known id (used for generated recurring entries so they can never be created twice).</summary>
+    public static IncomeRecord CreateWithId(string id, string source, decimal amount, Period period, DateTimeOffset now) =>
+        new(id, source, amount, period, period.ClampToPeriod(now), now, now);
+
     /// <summary>Edits label and amount. The period is preserved.</summary>
     public void Update(string source, decimal amount, DateTimeOffset now)
     {
