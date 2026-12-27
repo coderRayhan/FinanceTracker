@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PersonalFinanceTracker.MAUI.ViewModels"
+             x:Class="PersonalFinanceTracker.MAUI.Views.RecurringPage"
+             x:DataType="vm:RecurringViewModel">
+
+    <Shell.TitleView>
+        <Label Text="Recurring entries" FontSize="18" FontAttributes="Bold" VerticalOptions="Center"
+               TextColor="{StaticResource Primary}" />
+    </Shell.TitleView>
+
+    <Grid RowDefinitions="Auto,*" RowSpacing="12" Padding="20,8,20,12">
+        <Label Grid.Row="0" Style="{StaticResource Caption}"
+               Text="These are added automatically every month, starting the month after you created them." />
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="0">
+            <Grid>
+                <CollectionView ItemsSource="{Binding Items}" SelectionMode="None">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:RecurringItemViewModel">
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="6" Padding="16,8,4,8" MinimumHeightRequest="64">
+                                <BoxView Grid.Column="0" WidthRequest="4" CornerRadius="2" Color="{Binding AccentColor}" />
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                    <Label Text="{Binding Label}" LineBreakMode="TailTruncation" />
+                                    <Label Text="{Binding NextText}" Style="{StaticResource Caption}" FontSize="12" />
+                                </VerticalStackLayout>
+                                <Label Grid.Column="2" Text="{Binding AmountText}" FontAttributes="Bold" VerticalOptions="Center" Margin="0,0,4,0" />
+                                <Button Grid.Column="3" Text="Edit" Command="{Binding EditCommand}" BackgroundColor="Transparent"
+                                        TextColor="{StaticResource Secondary}" FontSize="13" Padding="8,0" MinimumWidthRequest="44" HeightRequest="44" />
+                                <Button Grid.Column="4" Text="Stop" Command="{Binding StopCommand}" BackgroundColor="Transparent"
+                                        TextColor="{StaticResource Expense}" FontSize="13" Padding="8,0" MinimumWidthRequest="44" HeightRequest="44" />
+                                <BoxView Grid.ColumnSpan="5" HeightRequest="1" Color="#F1F5F9" VerticalOptions="End" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <Label Text="No recurring entries yet. Turn on &quot;Repeat every month&quot; when you add an income or expense."
+                       IsVisible="{Binding IsEmpty}" Style="{StaticResource Caption}" HorizontalOptions="Center"
+                       VerticalOptions="Center" HorizontalTextAlignment="Center" Margin="24" />
+                <VerticalStackLayout IsVisible="{Binding HasError}" Spacing="8" VerticalOptions="Center" Margin="24">
+                    <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource Expense}" HorizontalTextAlignment="Center" FontSize="13" />
+                    <Button Text="Retry" Command="{Binding LoadCommand}" Style="{StaticResource PrimaryButton}" WidthRequest="120" />
+                </VerticalStackLayout>
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+            </Grid>
+        </Border>
+    </Grid>
+</ContentPage>
